@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rest & Health — анкета перед сеансом</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3F0EA; --surface:#FBFAF7; --ink:#2E3833; --muted:#7D867F; --soft:#A7AEA8;
+    --line:#E2DDD3; --sage:#7F9585; --sage-d:#55695C; --sage-l:#E7ECE6; --sand:#C8AC8E; --warn:#B07A52; --warn-l:#F5EADF;
+    --serif:'Cormorant Garamond', Georgia, serif; --sans:'Manrope', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;display:flex;justify-content:center}
+  .app{width:100%;max-width:560px;padding:28px 22px 40px;display:flex;flex-direction:column;min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+  /* brand */
+  .brand{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--sage-d)}
+  .brand svg{width:22px;height:22px}
+  .brand span{font-family:var(--serif);font-size:20px;letter-spacing:.06em}
+  .brand i{font-style:italic;color:var(--sand)}
+
+  /* top bar */
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;min-height:32px}
+  .back{font-size:13px;color:var(--muted);padding:6px 0;letter-spacing:.02em;transition:color .2s}
+  .back:hover{color:var(--ink)}
+  .back[hidden]{visibility:hidden;display:block}
+  .count{font-size:12px;color:var(--soft);letter-spacing:.08em}
+  .progress{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:34px}
+  .progress div{height:100%;background:var(--sage);width:0;transition:width .6s ease}
+
+  /* screens */
+  .screen{animation:fade .5s ease both;flex:1;display:flex;flex-direction:column}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .q-title{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.15;margin-bottom:10px}
+  .q-sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:26px}
+
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opts.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{display:flex;align-items:flex-start;gap:14px;text-align:left;padding:16px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;transition:all .25s ease;width:100%}
+  .opt:hover{border-color:var(--sage)}
+  .opt .mark{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--soft);margin-top:1px;position:relative;transition:all .25s}
+  .opt.multi .mark{border-radius:5px}
+  .opt.sel{border-color:var(--sage);background:var(--sage-l)}
+  .opt.sel .mark{border-color:var(--sage-d);background:var(--sage-d)}
+  .opt.sel .mark::after{content:'';position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+  .opt b{display:block;font-weight:500;font-size:15px;line-height:1.35}
+  .opt small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .grid .opt{padding:14px}
+  .grid .opt b{font-size:14px}
+
+  .group-label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+  .group-label:first-of-type{margin-top:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:10px 16px;border:1px solid var(--line);background:var(--surface);border-radius:999px;font-size:14px;transition:all .25s}
+  .chip:hover{border-color:var(--sage)}
+  .chip.sel{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
+
+  .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:6px}
+  .scale button{aspect-ratio:1/1.15;border:1px solid var(--line);background:var(--surface);border-radius:10px;font-size:15px;transition:all .2s}
+  .scale button.sel{background:var(--sage-d);color:#fff;border-color:var(--sage-d)}
+  .scale-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px}
+
+  input.text, textarea{width:100%;font-family:var(--sans);font-size:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);outline:none;transition:border-color .2s;resize:none}
+  input.text:focus, textarea:focus{border-color:var(--sage)}
+  textarea{min-height:130px;line-height:1.5}
+
+  .actions{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;gap:10px}
+  .btn{width:100%;padding:17px;border-radius:999px;background:var(--sage-d);color:#fff;font-size:15px;font-weight:500;letter-spacing:.02em;transition:all .25s}
+  .btn:hover{background:#4a5c50}
+  .btn:disabled{background:var(--line);color:var(--soft);cursor:default}
+  .btn.ghost{background:transparent;color:var(--muted);font-weight:400}
+  .btn.ghost:hover{color:var(--ink);background:transparent}
+  .btn.line{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn.line:hover{border-color:var(--sage)}
+
+  /* intro */
+  .intro{text-align:center;justify-content:center}
+  .intro .lotus{width:64px;height:64px;margin:0 auto 26px;color:var(--sage)}
+  .intro h1{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.05;letter-spacing:.01em}
+  .intro h1 i{color:var(--sand)}
+  .intro p{color:var(--muted);font-size:15px;line-height:1.7;margin:20px auto 0;max-width:380px}
+  .meta{display:flex;justify-content:center;gap:18px;margin-top:26px;font-size:12px;letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
+  .note{font-size:12px;color:var(--soft);line-height:1.6;text-align:center;margin-top:14px}
+
+  /* report */
+  .tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:28px}
+  .tabs button{flex:1;padding:10px;border-radius:999px;font-size:13px;color:var(--muted);transition:all .25s}
+  .tabs button.on{background:var(--sage-d);color:#fff}
+  .r-head{text-align:center;margin-bottom:26px}
+  .r-head .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sand)}
+  .r-head h2{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.1;margin-top:8px}
+  .r-head p{color:var(--muted);font-size:14px;line-height:1.6;margin-top:10px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:14px}
+  .card h3{font-family:var(--serif);font-weight:600;font-size:21px;margin-bottom:10px;color:var(--sage-d)}
+  .card p{font-size:14.5px;line-height:1.7;color:#3d4842}
+  .card p + p{margin-top:10px}
+  .card .quote{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:8px;font-family:var(--serif);font-size:16px}
+  .card ul{list-style:none;margin-top:4px}
+  .card li{font-size:14px;line-height:1.6;padding:6px 0 6px 20px;position:relative;color:#3d4842}
+  .card li::before{content:'';position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--sage)}
+  .card.accent{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
+  .card.accent h3{color:#fff}
+  .card.accent p{color:rgba(255,255,255,.88)}
+  .card.warn{background:var(--warn-l);border-color:#ecd9c6}
+  .card.warn h3{color:var(--warn)}
+  .pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .pill{font-size:12.5px;padding:6px 12px;border-radius:999px;background:var(--sage-l);color:var(--sage-d)}
+  .pill.w{background:var(--warn-l);color:var(--warn)}
+
+  .m-hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .m-hero .card{margin:0;padding:18px}
+  .m-hero .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .m-hero .val{font-family:var(--serif);font-size:22px;font-weight:600;margin-top:6px;line-height:1.15;color:var(--sage-d)}
+  .rows{display:flex;flex-direction:column}
+  .row{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+  .row:last-child{border-bottom:none}
+  .row .l{flex:0 0 40%;color:var(--muted)}
+  .row .v{flex:1}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;padding:12px 20px;border-radius:999px;opacity:0;transition:all .3s;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .foot{text-align:center;font-size:11.5px;color:var(--soft);line-height:1.6;margin-top:18px}
+
+  @media (max-width:420px){
+    .q-title{font-size:27px}
+    .intro h1{font-size:38px}
+    .opts.grid{grid-template-columns:1fr}
+    .scale{grid-template-columns:repeat(5,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LEAF = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M32 54c0-14 0-26 0-40"/><path d="M32 40c-10 0-18-6-20-16 10 0 18 6 20 16z"/><path d="M32 40c10 0 18-6 20-16-10 0-18 6-20 16z"/><path d="M32 28c-5-4-7-10-6-16 5 3 7 9 6 16z"/><path d="M32 28c5-4 7-10 6-16-5 3-7 9-6 16z"/></svg>`;
+const BRAND = `<div class="brand">${LEAF}<span>Rest <i>&amp;</i> Health</span></div>`;
+
+/* ---------- ПИТАННЯ ---------- */
+const Q = [
+  { id:'name', type:'text', title:'Як до вас звертатися?', sub:'Щоб майстер міг привітатися з вами на ім’я.', placeholder:'Ваше ім’я', optional:true },
+  { id:'experience', type:'single', title:'Чи був у вас досвід масажу?', sub:'Це допоможе підібрати темп і пояснення.',
+    options:[
+      {v:'first', l:'Це мій перший масаж'},
+      {v:'sometimes', l:'Іноді, кілька разів було'},
+      {v:'regular', l:'Так, роблю регулярно'} ]},
+  { id:'talk', type:'single', title:'Яким ви бачите сеанс?', sub:'Немає правильної відповіді — лише ваш комфорт.',
+    options:[
+      {v:'silent', l:'У тиші', h:'Без розмов. Хочу повністю відключитися'},
+      {v:'chat', l:'З легкою розмовою', h:'Можна поспілкуватися, якщо буде настрій'},
+      {v:'explain', l:'Пояснюйте, що відбувається', h:'Цікаво знати, що й навіщо робить майстер'},
+      {v:'flow', l:'Як піде', h:'Орієнтуйтеся на мій стан'} ]},
+  { id:'zones', type:'multi', grid:true, title:'Що вас зараз турбує найбільше?', sub:'Можна обрати кілька варіантів.',
+    options:[
+      {v:'neck', l:'Шия'}, {v:'shoulders', l:'Плечі, надпліччя'},
+      {v:'upper', l:'Верх спини, лопатки'}, {v:'lower', l:'Поясниця'},
+      {v:'head', l:'Головний біль'}, {v:'legs', l:'Ноги, важкість'},
+      {v:'arms', l:'Руки, зап’ястя'}, {v:'fatigue', l:'Втома, виснаження'},
+      {v:'none', l:'Нічого конкретного — хочу відпочити', ex:true} ]},
+  { id:'intensity', type:'scale', title:'Наскільки сильний дискомфорт?', sub:'Оцініть від 1 до 10, де 1 — ледь помітно, 10 — дуже сильно.', skipIf:a=>(a.zones||[]).includes('none') },
+  { id:'duration', type:'single', title:'Як давно це відчувається?', skipIf:a=>(a.zones||[]).includes('none'),
+    options:[
+      {v:'days', l:'Кілька днів'}, {v:'weeks', l:'Кілька тижнів'},
+      {v:'months', l:'Кілька місяців'}, {v:'year', l:'Більше року, вже звично'} ]},
+  { id:'life', type:'multi', title:'Яким зазвичай є ваш день?', sub:'Оберіть усе, що про вас.',
+    options:[
+      {v:'computer', l:'Багато сиджу за комп’ютером'},
+      {v:'phone', l:'Багато часу в телефоні'},
+      {v:'driving', l:'Багато за кермом'},
+      {v:'standing', l:'Багато на ногах'},
+      {v:'physical', l:'Фізична робота, підйом ваги'},
+      {v:'sport', l:'Регулярно займаюся спортом'},
+      {v:'kids', l:'Дитина на руках'} ]},
+  { id:'state', type:'group', title:'Як ви почуваєтеся останнім часом?',
+    parts:[
+      {id:'sleep', l:'Сон', options:[{v:'good',l:'Сплю добре'},{v:'light',l:'Поверхнево'},{v:'bad',l:'Погано, прокидаюся'}]},
+      {id:'stress', l:'Рівень стресу', options:[{v:'low',l:'Спокійно'},{v:'mid',l:'Помірно'},{v:'high',l:'Високий'}]} ]},
+  { id:'pressure', type:'single', title:'Який тиск вам приємніший?',
+    options:[
+      {v:'light', l:'Легкий', h:'М’яко, розслаблююче'},
+      {v:'medium', l:'Середній', h:'Відчутно, але комфортно'},
+      {v:'strong', l:'Глибокий', h:'Люблю, коли добре пропрацьовують'},
+      {v:'master', l:'На розсуд майстра', h:'Довіряю, підкоригую по ходу'} ]},
+  { id:'goal', type:'single', title:'Чого ви найбільше чекаєте від сеансу?',
+    options:[
+      {v:'relax', l:'Розслабитися і перезавантажитись'},
+      {v:'pain', l:'Зняти біль чи напругу'},
+      {v:'recovery', l:'Відновитися після навантажень'},
+      {v:'sleep', l:'Краще спати, заспокоїтись'},
+      {v:'care', l:'Просто подбати про себе'} ]},
+  { id:'avoid', type:'multi', grid:true, title:'Чи є зони, яких краще не торкатися?', sub:'Майстер обійде їх без зайвих питань.',
+    options:[
+      {v:'face', l:'Обличчя'}, {v:'scalp', l:'Голова, волосся'},
+      {v:'feet', l:'Стопи'}, {v:'belly', l:'Живіт'},
+      {v:'glutes', l:'Сідниці'}, {v:'ok', l:'Таких немає', ex:true} ]},
+  { id:'atmos', type:'group', title:'Атмосфера в кабінеті',
+    parts:[
+      {id:'music', l:'Звук', options:[{v:'silence',l:'Тиша'},{v:'calm',l:'Спокійна музика'},{v:'nature',l:'Звуки природи'}]},
+      {id:'temp', l:'Температура', options:[{v:'warm',l:'Тепліше'},{v:'normal',l:'Звичайна'},{v:'cool',l:'Прохолодніше'}]},
+      {id:'aroma', l:'Аромати', options:[{v:'yes',l:'Так, люблю'},{v:'no',l:'Без запахів'}]} ]},
+  { id:'health', type:'multi', title:'Що майстру важливо знати?', sub:'Конфіденційно. Це лише для того, щоб підібрати безпечну техніку.',
+    options:[
+      {v:'pregnancy', l:'Вагітність'},
+      {v:'injury', l:'Нещодавні травми або операції'},
+      {v:'veins', l:'Варикоз'},
+      {v:'pressure', l:'Підвищений тиск'},
+      {v:'skin', l:'Чутлива шкіра або висипання'},
+      {v:'allergy', l:'Алергія на олії чи косметику'},
+      {v:'nothing', l:'Нічого з переліченого', ex:true} ]},
+  { id:'comment', type:'textarea', title:'Хочете щось додати?', sub:'Будь-що, що зробить сеанс кращим для вас.', placeholder:'Наприклад: ліве плече болить сильніше, ніж праве…', optional:true }
+];
+
+/* ---------- ПІДПИСИ ---------- */
+const L = {};
+Q.forEach(q=>{ (q.options||[]).forEach(o=>L[q.id+'.'+o.v]=o.l); (q.parts||[]).forEach(p=>p.options.forEach(o=>L[p.id+'.'+o.v]=o.l)); });
+const lab = (k,v)=> Array.isArray(v) ? v.map(x=>L[k+'.'+x]).filter(Boolean).join(', ') : (L[k+'.'+v]||v||'—');
+const ZONE_GEN = {neck:'шиї',shoulders:'плечах',upper:'верхній частині спини',lower:'попереку',head:'голові',legs:'ногах',arms:'руках і зап’ястях'};
+const joinUa = arr => arr.length<=1 ? (arr[0]||'') : arr.slice(0,-1).join(', ')+' та '+arr[arr.length-1];
+
+/* ---------- ЗБЕРЕЖЕННЯ В GOOGLE ТАБЛИЦЮ ---------- */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwpQQ5kGMPZiWgWh8rilpGWOOE-B-bYdsxblnh4F0HOuhqi13lqNTYga-mXIFE7UXi0/exec';
+let sent = false;
+function sendToSheet(){
+  if(sent || !SHEET_URL.startsWith('https://')) return;
+  sent = true;
+  const d = {
+    'Дата': new Date().toLocaleString('uk-UA'),
+    'Ім’я': A.name||'',
+    'Досвід': lab('experience',A.experience),
+    'Спілкування': lab('talk',A.talk),
+    'Турбує': lab('zones',A.zones),
+    'Інтенсивність (1–10)': A.intensity||'',
+    'Як давно': A.duration?lab('duration',A.duration):'',
+    'Спосіб життя': lab('life',A.life),
+    'Сон': lab('sleep',A.sleep),
+    'Стрес': lab('stress',A.stress),
+    'Тиск': lab('pressure',A.pressure),
+    'Мета': lab('goal',A.goal),
+    'Не торкатися': lab('avoid',A.avoid),
+    'Звук': lab('music',A.music),
+    'Температура': lab('temp',A.temp),
+    'Аромати': lab('aroma',A.aroma),
+    'Важливо знати': lab('health',A.health),
+    'Коментар': A.comment||''
+  };
+  try{ fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).catch(()=>{}); }catch(e){}
+}
+
+/* ---------- СТАН ---------- */
+let A = {}, step = -1, history = [];
+const app = document.getElementById('app');
+const visible = () => Q.filter(q=>!(q.skipIf && q.skipIf(A)));
+
+function render(){
+  if(step<0) return renderIntro();
+  const vq = visible();
+  if(step>=vq.length) return renderReport();
+  const q = vq[step];
+  const pct = Math.round((step)/vq.length*100);
+  let body = '';
+  if(q.type==='single'||q.type==='multi'){
+    body = `<div class="opts ${q.grid?'grid':''}">` + q.options.map(o=>{
+      const sel = q.type==='single' ? A[q.id]===o.v : (A[q.id]||[]).includes(o.v);
+      return `<button class="opt ${q.type==='multi'?'multi':''} ${sel?'sel':''}" data-v="${o.v}"><span class="mark"></span><span><b>${o.l}</b>${o.h?`<small>${o.h}</small>`:''}</span></button>`;
+    }).join('') + `</div>`;
+  } else if(q.type==='scale'){
+    body = `<div class="scale">${Array.from({length:10},(_,i)=>`<button data-v="${i+1}" class="${A[q.id]===i+1?'sel':''}">${i+1}</button>`).join('')}</div>
+            <div class="scale-legend"><span>ледь помітно</span><span>дуже сильно</span></div>`;
+  } else if(q.type==='group'){
+    body = q.parts.map(p=>`<div class="group-label">${p.l}</div><div class="chips" data-p="${p.id}">${p.options.map(o=>`<button class="chip ${A[p.id]===o.v?'sel':''}" data-v="${o.v}">${o.l}</button>`).join('')}</div>`).join('');
+  } else if(q.type==='text'){
+    body = `<input class="text" id="inp" placeholder="${q.placeholder}" value="${(A[q.id]||'').replace(/"/g,'&quot;')}" autocomplete="off">`;
+  } else if(q.type==='textarea'){
+    body = `<textarea id="inp" placeholder="${q.placeholder}">${A[q.id]||''}</textarea>`;
+  }
+  const needBtn = q.type!=='single' && q.type!=='scale';
+  app.innerHTML = `
+    <div class="top"><button class="back" id="back">← Назад</button><span class="count">${step+1} / ${vq.length}</span></div>
+    <div class="progress"><div style="width:${pct}%"></div></div>
+    <div class="screen">
+      <h2 class="q-title">${q.title}</h2>
+      ${q.sub?`<p class="q-sub">${q.sub}</p>`:'<div style="height:16px"></div>'}
+      ${body}
+      <div class="actions">
+        ${needBtn?`<button class="btn" id="next" ${valid(q)?'':'disabled'}>${step===vq.length-1?'Отримати звіт':'Далі'}</button>`:''}
+        ${q.optional?`<button class="btn ghost" id="skip">Пропустити</button>`:''}
+      </div>
+    </div>`;
+  requestAnimationFrame(()=>{ const p=app.querySelector('.progress div'); if(p) p.style.width=Math.round((step+1)/vq.length*100)+'%'; });
+  bind(q);
+}
+
+function valid(q){
+  if(q.optional) return true;
+  if(q.type==='multi') return (A[q.id]||[]).length>0;
+  if(q.type==='group') return q.parts.every(p=>A[p.id]);
+  return !!A[q.id];
+}
+
+function bind(q){
+  document.getElementById('back').onclick = ()=>{ step--; render(); };
+  const next = document.getElementById('next');
+  const go = ()=>{ step++; render(); window.scrollTo({top:0,behavior:'smooth'}); };
+  if(next) next.onclick = ()=>{ const i=document.getElementById('inp'); if(i) A[q.id]=i.value.trim(); go(); };
+  const skip = document.getElementById('skip'); if(skip) skip.onclick = ()=>{ A[q.id]=''; go(); };
+
+  if(q.type==='single'){
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      A[q.id]=b.dataset.v; app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));
+      setTimeout(go,320);
+    });
+  }
+  if(q.type==='multi'){
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const v=b.dataset.v, o=q.options.find(x=>x.v===v);
+      let cur=A[q.id]||[];
+      if(cur.includes(v)) cur=cur.filter(x=>x!==v);
+      else cur = o.ex ? [v] : cur.filter(x=>!q.options.find(y=>y.v===x).ex).concat(v);
+      A[q.id]=cur;
+      app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',cur.includes(x.dataset.v)));
+      next.disabled=!valid(q);
+    });
+  }
+  if(q.type==='scale'){
+    app.querySelectorAll('.scale button').forEach(b=>b.onclick=()=>{
+      A[q.id]=+b.dataset.v; app.querySelectorAll('.scale button').forEach(x=>x.classList.toggle('sel',x===b));
+      setTimeout(go,320);
+    });
+  }
+  if(q.type==='group'){
+    app.querySelectorAll('.chips').forEach(c=>c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+      A[c.dataset.p]=b.dataset.v; c.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===b));
+      next.disabled=!valid(q);
+    }));
+  }
+  const inp=document.getElementById('inp');
+  if(inp && q.type==='text'){ inp.focus(); inp.onkeydown=e=>{ if(e.key==='Enter'){ A[q.id]=inp.value.trim(); go(); } }; }
+}
+
+function renderIntro(){
+  app.innerHTML = `
+    <div class="screen intro">
+      <div class="lotus">${LEAF}</div>
+      <h1>Rest <i>&amp;</i> Health</h1>
+      <p>Кілька спокійних запитань перед сеансом — щоб масаж був саме таким, як потрібно вашому тілу сьогодні.</p>
+      <div class="meta"><span>≈ 3 хвилини</span><span>·</span><span>${Q.length} запитань</span></div>
+      <div class="actions" style="margin-top:44px">
+        <button class="btn" id="start">Почати</button>
+        <p class="note">Ваші відповіді бачить лише майстер.<br>Анкета не є медичною діагностикою.</p>
+      </div>
+    </div>`;
+  document.getElementById('start').onclick=()=>{ step=0; render(); };
+}
+
+/* ---------- ЗВІТ ДЛЯ КЛІЄНТА ---------- */
+function insights(){
+  const z=A.zones||[], l=A.life||[], out=[];
+  const has = (arr,...v)=>v.some(x=>arr.includes(x));
+  const neckZ = z.filter(x=>['neck','shoulders','upper'].includes(x)).map(x=>ZONE_GEN[x]);
+
+  if(has(l,'computer','phone') && neckZ.length){
+    out.push({q:`Ви багато часу проводите ${l.includes('computer')?'за комп’ютером':'в телефоні'} і відчуваєте напругу в ${joinUa(neckZ)}.`,
+      t:`Це одна з найчастіших історій. Коли голова годинами подана трохи вперед, м’язи шиї та надпліччя працюють як «утримувачі» — і поступово забиваються. Звідси скутість, бажання розім’яти плечі, а інколи й головний біль наприкінці дня. На сеансі майстер приділить особливу увагу комірцевій зоні — саме там зазвичай «сидить» ця напруга.`});
+  } else if(has(l,'computer','phone')){
+    out.push({q:'Ви багато часу проводите за екраном.',
+      t:`Навіть якщо шия зараз не турбує, сидяча робота — тихе навантаження: верх спини та плечі накопичують напругу непомітно, і тіло часто нагадує про неї вже тоді, коли вона стала звичною. Профілактика тут працює значно легше, ніж «розбирання» вже застарілої скутості.`});
+  }
+  if(z.includes('lower')){
+    if(has(l,'computer','driving'))
+      out.push({q:'Вас турбує поясниця, і ви багато сидите.',
+        t:`Під час тривалого сидіння м’язи стегон і попереку довго перебувають в одному положенні й втрачають еластичність — поперек бере на себе зайве навантаження. Майстер пропрацює не лише саму поясницю, а й зони навколо неї: часто полегшення приходить саме звідти.`});
+    else if(has(l,'standing','physical','kids'))
+      out.push({q:'Вас турбує поясниця, а ваш день — це навантаження на ногах і спині.',
+        t:`Поперек у такому ритмі працює майже без перерви. Масаж допомагає м’язам розслабитися глибше, ніж це вдається під час звичайного відпочинку, і повернути відчуття легкості в русі.`});
+    else
+      out.push({q:'Вас турбує поясниця.',
+        t:`Напруга в попереку часто пов’язана з тим, як працюють сусідні зони — стегна, сідничні м’язи, грудний відділ. Тому майстер подивиться на картину ширше, ніж лише на одне місце.`});
+  }
+  if(z.includes('head'))
+    out.push({q:'Ви відзначили головний біль.',
+      t:`Часто він пов’язаний із напругою м’язів шиї, потилиці та плечей — так званий біль напруги. Коли ці м’язи розслабляються, голові теж стає легше. Якщо ж біль різкий, незвичний або повторюється часто — варто також показатися лікарю.`});
+  if(z.includes('legs'))
+    out.push({q:'Ви відчуваєте важкість у ногах.',
+      t: has(l,'standing') ? `За день на ногах м’язи гомілок і стоп майже не відпочивають. Масаж ніг дає те відчуття «полегшення», яке складно отримати інакше.` : `Важкість у ногах часто з’являється від малорухливого дня. М’які прийоми масажу допомагають ногам «ожити» і дають відчуття легкості.`});
+  if(z.includes('arms'))
+    out.push({q:'Вас турбують руки та зап’ястя.',
+      t:`Мишка, клавіатура, телефон — дрібні повторювані рухи навантажують передпліччя сильніше, ніж здається. Майстер пропрацює руки від плеча до кисті.`});
+  if(l.includes('sport'))
+    out.push({q:'Ви регулярно тренуєтеся.',
+      t:`Масаж — частина відновлення, яку часто недооцінюють. Він допомагає м’язам швидше відійти після навантажень і повернутися до тренувань із кращим відчуттям тіла.`});
+  if(A.stress==='high' || A.sleep==='bad' || A.sleep==='light' || z.includes('fatigue')){
+    const parts=[]; if(A.stress==='high') parts.push('високий рівень стресу'); if(A.sleep==='bad') parts.push('поганий сон'); if(A.sleep==='light') parts.push('поверхневий сон'); if(z.includes('fatigue')) parts.push('втому');
+    out.push({q:`Ви відзначили ${joinUa(parts)}.`,
+      t:`Тіло і нервова система тісно пов’язані: коли довго живеш у напрузі, м’язи теж її «тримають». Спокійний масаж допомагає тілу перемкнутися в режим відновлення — багато людей після сеансу помічають, що тієї ночі сплять глибше.`});
+  }
+  if(z.includes('none') && !out.length)
+    out.push({q:'Ви прийшли просто відпочити.',
+      t:`Це, мабуть, найкраща причина. Масаж без «проблеми» — це час, коли можна нічого не вирішувати і просто бути в тілі. Регулярний відпочинок такого формату — найпростіша профілактика того, щоб напруга не накопичувалась.`});
+  return out;
+}
+
+function recommendation(){
+  const d=A.duration, intense=(A.intensity||0)>=7, z=A.zones||[];
+  if(z.includes('none') || A.goal==='relax' || A.goal==='care')
+    return {t:'Ритм, який підтримує', p:`Найбільше користі від масажу для відпочинку — коли він стає регулярним ритуалом, а не рідкісною подією. Комфортний ритм для більшості — один сеанс раз на 2–3 тижні: тіло не встигає накопичити напругу, а ви щоразу повертаєтесь у стан спокою.`};
+  if(d==='months'||d==='year')
+    return {t:'Чому один сеанс — це початок', p:`Напруга, яка тримається ${d==='year'?'більше року':'місяцями'}, стає для тіла «звичкою». Перший сеанс дасть полегшення, але щоб воно закріпилося, зазвичай потрібно кілька сеансів поспіль — наприклад, 5 візитів раз на 5–7 днів, а далі підтримка раз на 2–3 тижні. Після сеансу майстер підкаже, який ритм підійде саме вам.`};
+  if(d==='weeks')
+    return {t:'Що допоможе закріпити ефект', p:`Напруга ще не встигла стати хронічною — це гарний момент. Зазвичай 2–3 сеанси з інтервалом у тиждень дають стійкий результат. Після першого візиту ви вже відчуєте, як тіло відгукується.`};
+  return {t:'Добре, що ви не відкладаєте', p:`Ви звернули увагу на дискомфорт одразу — і це найкращий сценарій: свіжу напругу знімати значно легше. Часто вистачає 1–2 сеансів, щоб тіло повернулося у звичний стан${intense?'. Якщо біль гострий або віддає в руку чи ногу — обов’язково скажіть про це майстру':''}.`};
+}
+
+function homeTips(){
+  const z=A.zones||[], l=A.life||[], t=[];
+  if(z.some(x=>['neck','shoulders','upper','head'].includes(x)) || l.includes('computer'))
+    t.push('Кожні 40–60 хвилин за екраном — коротка пауза: кілька повільних кругів плечима назад.','Монітор на рівні очей знімає частину навантаження з шиї.');
+  if(z.includes('lower')) t.push('Вставайте і проходьтеся хоча б раз на годину — попереку це потрібніше, ніж здається.');
+  if(z.includes('legs')) t.push('Увечері 10 хвилин з ногами трохи вище рівня тіла — простий спосіб зняти важкість.');
+  if(A.stress==='high'||A.sleep!=='good') t.push('Кілька хвилин повільного дихання перед сном (довгий видих) допомагають тілу розслабитися.');
+  t.push('У день масажу пийте трохи більше води — тілу так легше відновлюватися.');
+  return t.slice(0,4);
+}
+
+function renderReport(){
+  sendToSheet();
+  const name = A.name ? A.name : '';
+  const ins = insights(), rec = recommendation(), tips = homeTips();
+  const flags = (A.health||[]).filter(x=>x!=='nothing');
+
+  const client = `
+    <div class="r-head">
+      <div class="k">Ваш звіт</div>
+      <h2>${name?name+', дякуємо':'Дякуємо'}<br>за відвертість</h2>
+      <p>Ось що ми почули з ваших відповідей — і як зробимо сеанс саме для вас.</p>
+    </div>
+    ${ins.map(i=>`<div class="card"><p class="quote">${i.q}</p><p>${i.t}</p></div>`).join('')}
+    <div class="card">
+      <h3>Ваш сеанс сьогодні</h3>
+      <ul>
+        <li>${{silent:'Пройде в тиші — можна повністю відпустити думки.',chat:'Майстер буде відкритий до розмови, але без нав’язливості.',explain:'Майстер пояснюватиме, що робить і навіщо.',flow:'Майстер орієнтуватиметься на ваш стан.'}[A.talk]}</li>
+        <li>Тиск — ${lab('pressure',A.pressure).toLowerCase()}. Його завжди можна змінити одним словом.</li>
+        ${(A.zones||[]).length&&!A.zones.includes('none')?`<li>Особлива увага: ${lab('zones',A.zones).toLowerCase()}.</li>`:''}
+        ${(A.avoid||[]).length&&!A.avoid.includes('ok')?`<li>Не торкаємося: ${lab('avoid',A.avoid).toLowerCase()}.</li>`:''}
+        <li>${lab('music',A.music)}, ${lab('temp',A.temp).toLowerCase()} температура${A.aroma==='no'?', без ароматів':', з легким ароматом'}.</li>
+      </ul>
+    </div>
+    ${flags.length?`<div class="card warn"><h3>Ми це врахуємо</h3><p>Ви вказали: ${lab('health',flags).toLowerCase()}. Майстер підбере техніку з урахуванням цього і, можливо, уточнить кілька деталей перед початком.</p></div>`:''}
+    <div class="card accent"><h3>${rec.t}</h3><p>${rec.p}</p></div>
+    <div class="card"><h3>Між сеансами</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+    <p class="foot">Ця анкета допомагає зробити сеанс комфортнішим і не є медичною діагностикою.</p>`;
+
+  const row=(l,v)=>`<div class="row"><span class="l">${l}</span><span class="v">${v||'—'}</span></div>`;
+  const master = `
+    <div class="r-head"><div class="k">Для майстра</div><h2>${name||'Клієнт'}</h2><p>${new Date().toLocaleString('uk-UA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</p></div>
+    <div class="m-hero">
+      <div class="card"><div class="lbl">Спілкування</div><div class="val">${lab('talk',A.talk)}</div></div>
+      <div class="card"><div class="lbl">Тиск</div><div class="val">${lab('pressure',A.pressure)}</div></div>
+    </div>
+    ${flags.length?`<div class="card warn"><h3>Уточнити перед сеансом</h3><div class="pill-row">${flags.map(f=>`<span class="pill w">${L['health.'+f]}</span>`).join('')}</div></div>`:''}
+    <div class="card"><h3>Запит</h3><div class="rows">
+      ${row('Турбує',lab('zones',A.zones))}
+      ${A.intensity?row('Інтенсивність',A.intensity+' / 10'):''}
+      ${A.duration?row('Як давно',lab('duration',A.duration)):''}
+      ${row('Мета',lab('goal',A.goal))}
+      ${row('Досвід',lab('experience',A.experience))}
+    </div></div>
+    <div class="card"><h3>Контекст</h3><div class="rows">
+      ${row('Спосіб життя',lab('life',A.life))}
+      ${row('Сон',lab('sleep',A.sleep))}
+      ${row('Стрес',lab('stress',A.stress))}
+    </div></div>
+    <div class="card"><h3>Комфорт</h3><div class="rows">
+      ${row('Не торкатися',lab('avoid',A.avoid))}
+      ${row('Звук',lab('music',A.music))}
+      ${row('Температура',lab('temp',A.temp))}
+      ${row('Аромати',lab('aroma',A.aroma))}
+    </div></div>
+    ${A.comment?`<div class="card"><h3>Коментар клієнта</h3><p>${A.comment.replace(/</g,'&lt;')}</p></div>`:''}`;
+
+  app.innerHTML = `
+    <div class="top">${BRAND}</div>
+    <div class="screen">
+      <div class="tabs"><button class="on" data-t="c">Ваш звіт</button><button data-t="m">Для майстра</button></div>
+      <div id="tc">${client}</div>
+      <div id="tm" style="display:none">${master}</div>
+      <div class="actions">
+        <button class="btn line" id="copy">Скопіювати відповіді</button>
+        <button class="btn ghost" id="restart">Нова анкета</button>
+      </div>
+    </div>`;
+  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+    app.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+    document.getElementById('tc').style.display=b.dataset.t==='c'?'':'none';
+    document.getElementById('tm').style.display=b.dataset.t==='m'?'':'none';
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  document.getElementById('copy').onclick=async()=>{
+    const txt = [
+      `REST & HEALTH — анкета`, `Клієнт: ${name||'—'}`, `Спілкування: ${lab('talk',A.talk)}`, `Тиск: ${lab('pressure',A.pressure)}`,
+      `Турбує: ${lab('zones',A.zones)}`, A.intensity?`Інтенсивність: ${A.intensity}/10`:'', A.duration?`Як давно: ${lab('duration',A.duration)}`:'',
+      `Мета: ${lab('goal',A.goal)}`, `Досвід: ${lab('experience',A.experience)}`, `Спосіб життя: ${lab('life',A.life)}`,
+      `Сон: ${lab('sleep',A.sleep)} · Стрес: ${lab('stress',A.stress)}`, `Не торкатися: ${lab('avoid',A.avoid)}`,
+      `Атмосфера: ${lab('music',A.music)}, ${lab('temp',A.temp)}, аромати — ${lab('aroma',A.aroma)}`,
+      `Важливо: ${lab('health',A.health)}`, A.comment?`Коментар: ${A.comment}`:''
+    ].filter(Boolean).join('\n');
+    try{ await navigator.clipboard.writeText(txt); toast('Скопійовано'); } catch(e){ toast('Не вдалося скопіювати'); }
+  };
+  document.getElementById('restart').onclick=()=>{ A={}; sent=false; step=-1; render(); window.scrollTo({top:0}); };
+}
+
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); }
+
+render();
+</script>
+</body>
+</html>
